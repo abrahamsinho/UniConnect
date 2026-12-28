@@ -1,0 +1,72 @@
+/* Animaciones: transiciones tipo diapositiva, entrada escalonada y respuesta de botones.
+   Se desactivan si el sistema pide "reducir movimiento". */
+@media (prefers-reduced-motion: no-preference) {
+  .main { overflow-x: clip; }
+
+  /* `backwards`: al terminar no queda ningún transform (los modales usan position: fixed) */
+  .page > * { animation: slide-next 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  .page.slide-prev > * { animation-name: slide-prev; }
+  .page > :nth-child(2) { animation-delay: 0.07s; }
+  .page > :nth-child(3) { animation-delay: 0.14s; }
+  .page > :nth-child(4) { animation-delay: 0.21s; }
+  .page > :nth-child(n + 5) { animation-delay: 0.28s; }
+  .page > .modal-backdrop { animation: fade 0.2s backwards; }
+  .modal { animation: pop 0.3s cubic-bezier(0.34, 1.4, 0.64, 1) backwards; }
+
+  .grid > .card, .rows > li, .kpis > .card, .pipeline-step, .place { animation: rise 0.45s ease-out backwards; }
+  :is(.grid, .rows, .kpis, .pipeline, .place-list) > :nth-child(2) { animation-delay: 0.08s; }
+  :is(.grid, .rows, .kpis, .pipeline, .place-list) > :nth-child(3) { animation-delay: 0.16s; }
+  :is(.grid, .rows, .kpis, .pipeline, .place-list) > :nth-child(4) { animation-delay: 0.24s; }
+  :is(.grid, .rows, .kpis, .pipeline, .place-list) > :nth-child(n + 5) { animation-delay: 0.3s; }
+  .msg, .bubble.typing { animation: rise 0.35s ease-out backwards; }
+  .details { animation: rise 0.3s ease-out backwards; }
+
+  /* Botones */
+  .btn, .chip, .tab, .icon-btn, .nav-link, .bottom-link, .lg-submit, .lg-guest, .lg-eye, .subject-list button {
+    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s, background-color 0.2s, color 0.2s, filter 0.2s;
+  }
+  .btn, .lg-submit { position: relative; overflow: hidden; }
+  .btn-primary::after, .lg-submit::after {
+    content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; transform: skewX(-20deg); pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  }
+  .btn-primary:hover:not(:disabled)::after, .lg-submit:hover:not(:disabled)::after { left: 130%; transition: left 0.6s; }
+  .btn:hover:not(:disabled), .lg-submit:hover:not(:disabled), .lg-guest:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(8, 118, 122, 0.25); }
+  .chip:hover, .icon-btn:hover, .lg-eye:hover, .tab:hover { transform: translateY(-1px) scale(1.04); }
+  .nav-link:hover, .subject-list button:hover { transform: translateX(4px); }
+  .btn:active:not(:disabled), .chip:active, .tab:active, .icon-btn:active, .nav-link:active, .bottom-link:active,
+  .lg-submit:active:not(:disabled), .lg-guest:active { transform: scale(0.95); transition-duration: 0.06s; }
+  .nav-link svg, .btn svg, .service-icon { transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .nav-link:hover svg, .btn:hover:not(:disabled) svg { transform: scale(1.18); }
+
+  /* Tarjetas */
+  .service, .place, .kpi, .tt-block { transition: transform 0.22s, box-shadow 0.22s, border-color 0.22s; }
+  .service:hover, .place:hover, .kpi:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(7, 72, 90, 0.14); }
+  .service:hover .service-icon { transform: scale(1.15) rotate(-4deg); }
+  .tt-block:hover { transform: scale(1.03); z-index: 2; box-shadow: 0 8px 18px rgba(7, 72, 90, 0.18); }
+  .rows > li { transition: background-color 0.2s; }
+
+  /* Datos */
+  .bar { transform-origin: bottom; animation: grow 0.7s ease-out backwards; }
+  .donut { animation: spin-in 0.8s ease-out backwards; }
+  .progress div { transition: width 0.6s; }
+  .badge { animation: pulse 2.4s ease-in-out infinite; }
+
+  /* Login */
+  .lg-hero > :not(.lg-photo, .lg-wave) { animation: slide-prev 0.6s ease-out backwards; }
+  .lg-hero > h1 { animation-delay: 0.1s; }
+  .lg-hero > .lg-tagline { animation-delay: 0.18s; }
+  .lg-hero > .lg-features { animation-delay: 0.26s; }
+  .lg-hero > .lg-photo { animation: fade 1.2s backwards; }
+  .lg-hero > .lg-wave { animation: rise 0.7s ease-out backwards; }
+  .lg-card { animation: slide-next 0.6s ease-out 0.1s backwards; }
+}
+
+@keyframes slide-next { from { opacity: 0; transform: translateX(70px); } }
+@keyframes slide-prev { from { opacity: 0; transform: translateX(-70px); } }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { from { opacity: 0; transform: scale(0.9); } }
+@keyframes grow { from { transform: scaleY(0); } }
+@keyframes spin-in { from { opacity: 0; transform: rotate(-120deg) scale(0.7); } }
+@keyframes pulse { 50% { transform: scale(1.18); } }
