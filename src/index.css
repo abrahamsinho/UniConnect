@@ -303,7 +303,7 @@ input[type='checkbox'] { width: auto; accent-color: var(--primary); }
 
 /* ── Barra lateral, barra superior y botones ── */
 .sidebar { background: linear-gradient(180deg, #f8fdfd 55%, #dff3f3); }
-.nav { min-height: 0; overflow-y: auto; }
+.nav { min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 2px 6px 2px 2px; }
 .nav-link.active { background: #cdeeee; color: #065a62; font-weight: 700; }
 .badge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: var(--red); color: #fff; font-size: 0.68rem; display: inline-grid; place-items: center; }
 .nav-link .badge { margin-left: auto; }
@@ -354,3 +354,7 @@ input[type='checkbox'] { width: auto; accent-color: var(--primary); }
   .page-header { align-items: flex-start; }
   .bubble { max-width: 90%; }
 }
+
+/* Selector de cuenta del modo demo */
+.demo-role { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; width: 100%; }
+.demo-role select { padding: 6px 8px; font-size: 0.85rem; }

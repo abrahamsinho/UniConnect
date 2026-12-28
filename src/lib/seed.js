@@ -4,6 +4,18 @@ import { CAMPUS_CENTER } from '../config'
 
 export const DEMO_USER_ID = '00000000-0000-4000-8000-000000000001'
 
+// Cuentas de ejemplo para probar cada rol en modo demo
+export const DEMO_ACCOUNTS = [
+  { id: DEMO_USER_ID, label: 'Estudiante' },
+  { id: 'u-personal', label: 'Personal laboral' },
+  { id: 'u-admin', label: 'Admin de sede' },
+  { id: 'u-super', label: 'Super admin' },
+]
+
+const person = (id, email, full_name, tipo, extra = {}) => ({
+  id, email, full_name, tipo, sede_id: 'piedra_bolivar', nivel: 'usuario', estado: 'activo', datos: {}, career: '', ...extra,
+})
+
 // PRNG con semilla (mulberry32) para que el histórico sea siempre el mismo
 function rng(seed) {
   return () => {
@@ -29,6 +41,19 @@ function dayAt(daysAgo, h, m = 0) {
   return d
 }
 
+// Las noticias de los blogs se traen solas (lib/blogs.js); aquí sólo hay ejemplos
+const ejemplo = (id, sede_id, daysAgo, title, body) => ({
+  id, sede_id, author_name: 'Publicación de ejemplo', title, body, image_url: null, source_url: null,
+  created_at: dayAt(daysAgo, 9).toISOString(),
+})
+
+const buildPosts = () => [
+  ejemplo('post-ejemplo-pb', 'piedra_bolivar', 13, 'Muestra de proyectos de Ingeniería',
+    'Los semilleros presentan sus proyectos en el Bloque B. Entrada libre para la comunidad.'),
+  ejemplo('post-ejemplo-za', 'zaragocilla', 16, 'Jornada de salud en Zaragocilla',
+    'Tamizaje y orientación a cargo de estudiantes de Ciencias de la Salud.'),
+]
+
 export function buildSeed() {
   idc = 0
   const places = [
@@ -53,7 +78,7 @@ export function buildSeed() {
   // ── Histórico de turnos: simulación de una cola M/M/1 por día hábil ──
   const r = rng(42)
   const tickets = []
-  const profiles = {
+  const arrivalRates = {
     // tasa de llegada λ (personas/min) según la hora
     'q-cafe': { hours: [7, 15], lambda: (h) => (h === 12 || h === 13 ? 0.34 : h === 11 || h === 14 ? 0.18 : 0.06) },
     'q-biblio': { hours: [7, 19], lambda: (h) => (h >= 10 && h <= 12) || (h >= 15 && h <= 17) ? 0.12 : 0.04 },
@@ -63,7 +88,7 @@ export function buildSeed() {
     const wd = dayAt(daysAgo, 0).getDay()
     if (wd === 0) continue
     for (const q of queues) {
-      const p = profiles[q.id]
+      const p = arrivalRates[q.id]
       let t = dayAt(daysAgo, p.hours[0])
       const end = dayAt(daysAgo, p.hours[1])
       let serverFree = new Date(t)
@@ -178,5 +203,20 @@ export function buildSeed() {
     { id: id('al'), title: 'Concierto de la banda institucional', body: 'Entrada libre con carné.', category: 'cultural', starts_at: future(6, 18), place_id: 'pl-cancha', created_at: ago(3) },
   ]
 
-  return { places, queues, tickets, courses, events, study_groups, group_members, reports, alerts }
+  const profiles = [
+    person(DEMO_USER_ID, 'demo@uniconnect.edu', 'Estudiante Demo', 'estudiante', { career: 'Ingeniería de Software' }),
+    person('u-personal', 'personal@uniconnect.edu', 'Personal Demo', 'personal'),
+    person('u-admin', 'admin@uniconnect.edu', 'Admin Demo', 'personal', { nivel: 'admin' }),
+    person('u-super', 'super@uniconnect.edu', 'Super Admin', 'personal', { nivel: 'superadmin' }),
+    person('u-doc', 'docente@uniconnect.edu', 'Docente de ejemplo', 'docente', { estado: 'pendiente' }),
+    person('u-egr', 'egresado@uniconnect.edu', 'Egresado de ejemplo', 'egresado', { estado: 'pendiente', sede_id: 'zaragocilla' }),
+  ]
+
+  const posts = buildPosts()
+  const post_reactions = [
+    ['post-ejemplo-pb', 'u-a', 'like'], ['post-ejemplo-pb', 'u-d', 'party'],
+  ].map(([post_id, user_id, kind]) => ({ id: `${post_id}-${user_id}`, post_id, user_id, kind }))
+  const post_comments = []
+
+  return { profiles, places, queues, tickets, courses, events, study_groups, group_members, reports, alerts, posts, post_reactions, post_comments }
 }

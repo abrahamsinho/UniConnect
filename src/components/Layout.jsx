@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import Icon from './Icon'
 import Logo from './Logo'
@@ -7,6 +7,8 @@ import { useAuth } from '../context/AuthContext'
 import { isDemo } from '../lib/api'
 import { resetDemo } from '../lib/demoStore'
 import { APP_NAME, UNIVERSITY_NAME, FACULTY } from '../config'
+import { TIPOS, NIVELES, SEDES, isAdmin as isAdminProfile } from '../lib/roles'
+import { DEMO_ACCOUNTS } from '../lib/seed'
 import { useAlertNotifications } from '../hooks/useAlertNotifications'
 
 export const NAV = [
@@ -21,15 +23,42 @@ export const NAV = [
   { to: '/estadisticas', label: 'Estadísticas', icon: 'chart' },
 ]
 
+const USERS_LINK = { to: '/usuarios', label: 'Usuarios', icon: 'user' }
+const roleLabel = (p) => (isAdminProfile(p) ? NIVELES[p.nivel] : TIPOS[p?.tipo]?.label)
+
+// Alertas que este usuario ya abrió (se recuerdan en el navegador)
+const readSeen = (key) => {
+  try {
+    return JSON.parse(localStorage.getItem(key)) ?? []
+  } catch {
+    return []
+  }
+}
+
 export default function Layout() {
-  const { profile, isStaff, setDemoRole, signOut } = useAuth()
+  const { user, profile, isAdmin, switchDemo, signOut } = useAuth()
+  const nav = isAdmin ? [...NAV, USERS_LINK] : NAV
   useAlertNotifications()
   const { pathname } = useLocation()
-  const index = NAV.findIndex((n) => n.to === pathname)
+  const index = nav.findIndex((n) => n.to === pathname)
   const [slide, setSlide] = useState({ index, dir: 'next' })
   if (slide.index !== index) setSlide({ index, dir: index > slide.index ? 'next' : 'prev' })
   const { rows: alerts } = useTable('alerts')
-  const pending = alerts.filter((a) => new Date(a.starts_at) > Date.now() - 6 * 3600000).length
+
+  // El número rojo cuenta sólo las alertas que aún no se han abierto
+  const seenKey = `uniconnect-alerts-seen-${user.id}`
+  const [seen, setSeen] = useState(() => readSeen(seenKey))
+  const unseen = alerts.filter((a) => new Date(a.starts_at) > Date.now() - 6 * 3600000 && !seen.includes(a.id))
+  if (pathname === '/alertas' && unseen.length > 0) setSeen([...seen, ...unseen.map((a) => a.id)])
+  const pending = unseen.length
+  useEffect(() => {
+    try {
+      localStorage.setItem(seenKey, JSON.stringify(seen))
+    } catch {
+      /* sin almacenamiento: se recuerda sólo mientras la app esté abierta */
+    }
+  }, [seenKey, seen])
+
   const badge = (to) => to === '/alertas' && pending > 0 && <b className="badge">{pending}</b>
 
   return (
@@ -43,7 +72,7 @@ export default function Layout() {
           </div>
         </div>
         <nav className="nav">
-          {NAV.map((n) => (
+          {nav.map((n) => (
             <NavLink key={n.to} to={n.to} end={n.to === '/'} className="nav-link">
               <Icon name={n.icon} />
               <span>{n.label}</span>
@@ -56,19 +85,22 @@ export default function Layout() {
             <span className="avatar">{profile?.full_name?.[0] ?? '?'}</span>
             <div>
               <strong>{profile?.full_name ?? 'Usuario'}</strong>
-              <small>{isStaff ? 'Personal del campus' : 'Estudiante'}</small>
+              <small>{roleLabel(profile)}</small>
             </div>
           </div>
           {isDemo ? (
             <div className="demo-box">
               <span className="pill pill-amber">Modo demo</span>
-              <label className="switch">
-                <input
-                  type="checkbox"
-                  checked={isStaff}
-                  onChange={(e) => setDemoRole(e.target.checked ? 'staff' : 'student')}
-                />
-                <span>Ver como personal</span>
+              <label className="demo-role">
+                Probar como
+                <select value={user.id} onChange={(e) => switchDemo(e.target.value)}>
+                  {!DEMO_ACCOUNTS.some((a) => a.id === user.id) && <option value={user.id}>Mi cuenta</option>}
+                  {DEMO_ACCOUNTS.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.label}
+                    </option>
+                  ))}
+                </select>
               </label>
               <button className="btn-link" onClick={() => confirm('¿Restaurar los datos de ejemplo?') && resetDemo()}>
                 Restaurar datos
@@ -94,7 +126,7 @@ export default function Layout() {
             <span className="avatar">{profile?.full_name?.[0] ?? '?'}</span>
             <div>
               <strong>{profile?.full_name ?? 'Usuario'}</strong>
-              <small>{profile?.career}</small>
+              <small>{SEDES[profile?.sede_id]}</small>
             </div>
           </div>
           <button className="icon-btn only-mobile" onClick={signOut} aria-label="Cerrar sesión">
@@ -107,7 +139,7 @@ export default function Layout() {
       </main>
 
       <nav className="bottom-nav" aria-label="Navegación principal">
-        {NAV.map((n) => (
+        {nav.map((n) => (
           <NavLink key={n.to} to={n.to} end={n.to === '/'} className="bottom-link">
             <Icon name={n.icon} size={22} />
             <span>{n.label}</span>

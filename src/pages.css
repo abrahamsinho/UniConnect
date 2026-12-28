@@ -111,7 +111,6 @@ ul.card.rows { padding: 4px 18px; }
 
 .page-horario .timetable { grid-template-rows: auto clamp(560px, calc(100vh - 260px), 900px); }
 .page-asistente .chat { flex: 1; height: auto; min-height: 420px; max-height: calc(100vh - 190px); }
-.page-inicio .grid-2 { flex: 1; grid-auto-rows: 1fr; }
 .page-inicio .hero { align-items: center; }
 
 /* Reportes: accesos compactos */
@@ -135,6 +134,5 @@ ul.card.rows { padding: 4px 18px; }
   .page-reportes .service { flex-wrap: wrap; }
 }
 @media (min-width: 900px) {
-  .page-inicio .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .page-inicio .hero { min-height: 124px; padding-block: 18px; }
 }

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import Icon from '../components/Icon'
+import Feed from '../components/Feed'
 import { Empty, fmtDateTime } from '../components/ui'
 import { useTable } from '../hooks/useTable'
 import { useAuth } from '../context/AuthContext'
@@ -60,7 +61,9 @@ export default function Inicio() {
         </div>
       )}
 
-      <div className="grid grid-2">
+      <div className="social">
+        <Feed />
+        <aside className="social-side">
         <section className="card">
           <div className="card-head">
             <h2><Icon name="calendar" /> Clases de hoy</h2>
@@ -139,6 +142,7 @@ export default function Inicio() {
             ))}
           </ul>
         </section>
+        </aside>
       </div>
     </>
   )

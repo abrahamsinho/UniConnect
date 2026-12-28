@@ -1,11 +1,14 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { ErrorNote } from '../components/ui'
 import Icon from '../components/Icon'
 import Logo from '../components/Logo'
+import RegisterFields, { STEPS, stepTitle } from '../components/RegisterFields'
+import { TIPOS } from '../lib/roles'
 import { isDemo } from '../lib/api'
 import { APP_NAME, UNIVERSITY_NAME, INSTITUTION, FACULTY } from '../config'
-import campus from '../assets/campus.jpg'
+import claustro from '../assets/claustro.jpg'
 import escudo from '../assets/escudo.png'
 import './Login.css'
 
@@ -16,9 +19,12 @@ const FEATURES = [
 ]
 
 export default function Login() {
-  const { signIn, signUp, signInGuest } = useAuth()
+  const { signIn, signUp } = useAuth()
   const [mode, setMode] = useState('login')
-  const [f, setF] = useState({ email: '', password: '', full_name: '', career: '' })
+  const [f, setF] = useState({ email: '', password: '', full_name: '', sede_id: '', tipo: '', datos: {} })
+  const [step, setStep] = useState(0)
+  const [dir, setDir] = useState('next')
+  const [consent, setConsent] = useState(false)
   const [remember, setRemember] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState(null)
@@ -26,6 +32,14 @@ export default function Login() {
   const [busy, setBusy] = useState(false)
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
   const signup = mode === 'signup'
+  const lastStep = STEPS.length - 1
+  const account = !signup || step === lastStep // ¿se muestran correo y contraseña?
+
+  const go = (to) => {
+    setDir(to > step ? 'next' : 'prev')
+    setStep(to)
+    setError(null)
+  }
 
   const notify = (message) => {
     setError(null)
@@ -34,15 +48,18 @@ export default function Login() {
 
   const submit = async (e) => {
     e.preventDefault()
+    if (signup && step < lastStep) return go(step + 1) // el navegador ya validó los campos del paso
     setBusy(true)
     setError(null)
     setInfo(null)
     try {
       if (!signup) await signIn(f.email, f.password, remember)
       else {
-        await signUp(f.email, f.password, f.full_name, f.career)
-        setInfo('Cuenta creada. Revisa tu correo para confirmarla y luego inicia sesión.')
+        await signUp(f)
+        const approval = TIPOS[f.tipo].needsApproval ? ' Un administrador de tu sede debe aprobarla.' : ''
+        setInfo(`Cuenta creada.${isDemo ? '' : ' Revisa tu correo para confirmarla.'}${approval}`)
         setMode('login')
+        setStep(0)
       }
     } catch (err) {
       setError(err.message)
@@ -76,7 +93,7 @@ export default function Login() {
             </li>
           ))}
         </ul>
-        <img className="lg-photo" src={campus} alt="" />
+        <img className="lg-photo" src={claustro} alt="" />
         <div className="lg-wave">
           <img src={escudo} alt="" />
           <div>
@@ -87,55 +104,66 @@ export default function Login() {
       </section>
 
       <main className="lg-side">
-        <form className="lg-card" onSubmit={submit}>
+        <form key={mode} className={`lg-card ${signup ? 'signup' : ''}`} onSubmit={submit}>
           <Icon name="cap" size={96} className="lg-cap" />
           <h2>{signup ? 'Crea tu cuenta' : `¡Bienvenido a ${APP_NAME}!`}</h2>
-          <p className="lg-sub">{signup ? 'Regístrate para continuar' : 'Inicia sesión para continuar'}</p>
-
+          <p className="lg-sub">{signup ? `Paso ${step + 1} de ${STEPS.length} · ${stepTitle(step, f.tipo)}` : 'Inicia sesión para continuar'}</p>
           {signup && (
-            <>
-              <label className="lg-input">
-                <Icon name="users" size={24} />
-                <input required value={f.full_name} onChange={set('full_name')} placeholder="Nombre completo" aria-label="Nombre completo" />
-              </label>
-              <label className="lg-input">
-                <Icon name="cap" size={24} />
-                <input value={f.career} onChange={set('career')} placeholder="Carrera" aria-label="Carrera" />
-              </label>
-            </>
+            <div className="lg-progress" aria-hidden="true">
+              {STEPS.map((s, i) => (
+                <i key={s} className={i <= step ? 'on' : ''} />
+              ))}
+            </div>
           )}
-          <label className="lg-input">
-            <Icon name="user" size={24} />
-            <input
-              required
-              type="email"
-              value={f.email}
-              onChange={set('email')}
-              placeholder="Correo institucional"
-              aria-label="Correo institucional"
-              autoComplete="email"
-            />
-          </label>
-          <div className="lg-input">
-            <Icon name="lock" size={24} />
-            <input
-              required
-              type={showPassword ? 'text' : 'password'}
-              minLength={6}
-              value={f.password}
-              onChange={set('password')}
-              placeholder="Contraseña"
-              aria-label="Contraseña"
-              autoComplete={signup ? 'new-password' : 'current-password'}
-            />
-            <button
-              type="button"
-              className="lg-eye"
-              onClick={() => setShowPassword(!showPassword)}
-              aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-            >
-              <Icon name={showPassword ? 'eye' : 'eyeOff'} size={24} />
-            </button>
+
+          {/* Cada paso entra deslizándose, como el resto de la app */}
+          <div key={signup ? step : 'login'} className={`lg-step ${signup ? `step-${dir}` : ''}`}>
+            {signup && !account && <RegisterFields step={step} form={f} setForm={setF} />}
+
+            {account && (
+              <>
+                <label className="lg-input">
+                  <Icon name="user" size={24} />
+                  <input
+                    required
+                    type="email"
+                    value={f.email}
+                    onChange={set('email')}
+                    placeholder="Correo institucional"
+                    aria-label="Correo institucional"
+                    autoComplete="email"
+                  />
+                </label>
+                <div className="lg-input">
+                  <Icon name="lock" size={24} />
+                  <input
+                    required
+                    type={showPassword ? 'text' : 'password'}
+                    minLength={6}
+                    value={f.password}
+                    onChange={set('password')}
+                    placeholder="Contraseña"
+                    aria-label="Contraseña"
+                    autoComplete={signup ? 'new-password' : 'current-password'}
+                  />
+                  <button
+                    type="button"
+                    className="lg-eye"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                  >
+                    <Icon name={showPassword ? 'eye' : 'eyeOff'} size={24} />
+                  </button>
+                </div>
+              </>
+            )}
+
+            {signup && account && (
+              <label className="lg-consent">
+                <input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+                Autorizo el tratamiento de mis datos personales para usar UniConnect.
+              </label>
+            )}
           </div>
 
           {!signup && (
@@ -157,17 +185,24 @@ export default function Login() {
           <ErrorNote error={error} />
           {info && <div className="info-note">{info}</div>}
 
-          <button className="lg-submit" disabled={busy}>
-            <Icon name="login" size={26} /> {signup ? 'Registrarme' : 'Iniciar sesión'}
-          </button>
-
-          {/* El acceso de invitado sólo existe en modo demo: con Supabase todo requiere una cuenta. */}
-          {isDemo && (
-            <>
-              <div className="lg-divider">o continúa con</div>
-              <button type="button" className="lg-guest" onClick={signInGuest}>
-                <Icon name="users" size={22} /> Ingresar como invitado
+          <div className="lg-actions">
+            {signup && step > 0 && (
+              <button type="button" className="lg-guest lg-back" onClick={() => go(step - 1)}>
+                <Icon name="left" size={20} /> Atrás
               </button>
+            )}
+            <button className="lg-submit" disabled={busy}>
+              {account && <Icon name="login" size={26} />}
+              {!signup ? 'Iniciar sesión' : account ? 'Registrarme' : 'Continuar'}
+            </button>
+          </div>
+
+          {!signup && (
+            <>
+              <div className="lg-divider">o</div>
+              <Link to="/noticias" className="lg-guest">
+                <Icon name="users" size={22} /> Ingresar como invitado
+              </Link>
             </>
           )}
 
@@ -177,13 +212,13 @@ export default function Login() {
               type="button"
               className="lg-link underline"
               onClick={() => {
-                if (isDemo) return notify('Solicita tu cuenta en la secretaría de tu facultad.')
                 setInfo(null)
                 setError(null)
+                setStep(0)
                 setMode(signup ? 'login' : 'signup')
               }}
             >
-              {signup ? 'Inicia sesión' : isDemo ? 'Contacta con tu facultad' : 'Regístrate'}
+              {signup ? 'Inicia sesión' : 'Regístrate'}
             </button>
           </p>
         </form>

@@ -3,7 +3,11 @@
 import { buildSeed, DEMO_USER_ID } from './seed'
 import { TICKET_AUTOMATON, REPORT_AUTOMATON, transition } from './automata'
 
-const KEY = 'uniconnect-demo-v2'
+const KEY = 'uniconnect-demo-v3'
+let me = DEMO_USER_ID // cuenta que está usando la app
+export const setDemoUser = (id) => {
+  me = id
+}
 const listeners = new Map() // table -> Set(cb)
 let channel = null
 try {
@@ -27,6 +31,12 @@ function load() {
   }
   if (!db) {
     db = buildSeed()
+    save()
+  }
+  // datos guardados por una versión anterior: se agregan las tablas nuevas sin borrar nada
+  if (!db.posts) {
+    const { posts, post_reactions, post_comments } = buildSeed()
+    Object.assign(db, { posts, post_reactions, post_comments })
     save()
   }
   return db
@@ -56,12 +66,27 @@ export function resetDemo() {
   for (const t of Object.keys(db)) emit(t)
 }
 
+/** Agrega o actualiza noticias de un blog (se reconocen por su enlace). Las borradas no vuelven. */
+export function importPosts(posts) {
+  const d = load()
+  let changed = false
+  for (const post of posts) {
+    if (d.hidden_sources?.includes(post.source_url)) continue
+    const old = d.posts.find((x) => x.source_url === post.source_url)
+    if (!old) d.posts.push({ id: crypto.randomUUID(), ...post })
+    else if (Object.keys(post).some((k) => old[k] !== post[k])) Object.assign(old, post)
+    else continue
+    changed = true
+  }
+  if (changed) commit('posts')
+}
+
 export const api = {
   async list(table, { eq = {}, order, ascending = true } = {}) {
     const d = load()
     let rows = (d[table] || []).filter((r) => Object.entries(eq).every(([k, v]) => r[k] === v))
-    if (table === 'courses') rows = rows.filter((r) => r.user_id === DEMO_USER_ID)
-    if (table === 'events') rows = rows.filter((r) => !r.user_id || r.user_id === DEMO_USER_ID)
+    if (table === 'courses') rows = rows.filter((r) => r.user_id === me)
+    if (table === 'events') rows = rows.filter((r) => !r.user_id || r.user_id === me)
     if (order) {
       rows = [...rows].sort((a, b) => (a[order] > b[order] ? 1 : a[order] < b[order] ? -1 : 0) * (ascending ? 1 : -1))
     }
@@ -71,13 +96,13 @@ export const api = {
   async insert(table, row) {
     const d = load()
     const full = { id: crypto.randomUUID(), created_at: new Date().toISOString(), ...row }
-    if (OWNED.has(table) && full.user_id === undefined) full.user_id = DEMO_USER_ID
-    if (table === 'study_groups' && !full.owner_id) full.owner_id = DEMO_USER_ID
+    if (OWNED.has(table) && full.user_id === undefined) full.user_id = me
+    if (table === 'study_groups' && !full.owner_id) full.owner_id = me
     if (table === 'reports') full.status = 'abierto'
     if (table === 'group_members') {
       delete full.id
       delete full.created_at
-      full.user_id ??= DEMO_USER_ID
+      full.user_id ??= me
       const g = d.study_groups.find((x) => x.id === full.group_id)
       const count = d.group_members.filter((m) => m.group_id === full.group_id).length
       if (g && count >= g.capacity) throw new Error('El grupo está lleno')
@@ -101,6 +126,8 @@ export const api = {
   },
 
   async remove(table, id) {
+    const source = table === 'posts' && load().posts.find((x) => x.id === id)?.source_url
+    if (source) (load().hidden_sources ??= []).push(source)
     return api.removeWhere(table, { id })
   },
 
@@ -114,13 +141,13 @@ export const api = {
       const q = d.queues.find((x) => x.id === args.p_queue_id)
       if (!q?.is_open) throw new Error('La fila está cerrada')
       const mine = d.tickets.find(
-        (t) => t.user_id === DEMO_USER_ID && t.queue_id === q.id && ['esperando', 'llamado'].includes(t.status),
+        (t) => t.user_id === me && t.queue_id === q.id && ['esperando', 'llamado'].includes(t.status),
       )
       if (mine) throw new Error('Ya tienes un turno activo en esta fila')
       const todays = d.tickets.filter((t) => t.queue_id === q.id && new Date(t.created_at) >= startOfDay)
       const number = Math.max(0, ...todays.map((t) => t.number)) + 1
       const t = {
-        id: crypto.randomUUID(), queue_id: q.id, user_id: DEMO_USER_ID, number,
+        id: crypto.randomUUID(), queue_id: q.id, user_id: me, number,
         status: TICKET_AUTOMATON.initial, created_at: new Date().toISOString(), called_at: null, served_at: null,
       }
       d.tickets.push(t)
