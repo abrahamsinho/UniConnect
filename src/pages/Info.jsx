@@ -3,7 +3,7 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import { PageHeader } from '../components/Layout'
 import Icon from '../components/Icon'
 import { SEDE_INFO, TIPOS } from '../lib/roles'
-import { PERFILES } from '../lib/sedes'
+import { PERFILES } from '../lib/Sedes'
 import { APP_NAME, INSTITUTION } from '../config'
 
 const Cover = ({ id, children }) => {
