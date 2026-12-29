@@ -9,7 +9,8 @@ import { resetDemo } from '../lib/demoStore'
 import { APP_NAME, UNIVERSITY_NAME, FACULTY } from '../config'
 import { TIPOS, NIVELES, SEDES, isAdmin as isAdminProfile } from '../lib/roles'
 import { DEMO_ACCOUNTS } from '../lib/seed'
-import { useAlertNotifications } from '../hooks/useAlertNotifications'
+import { useNotifications } from '../hooks/useNotifications'
+import AvisoNotificaciones from './AvisoNotificaciones'
 
 export const NAV = [
   { to: '/', label: 'Inicio', icon: 'home' },
@@ -23,7 +24,8 @@ export const NAV = [
   { to: '/estadisticas', label: 'Estadísticas', icon: 'chart' },
 ]
 
-const USERS_LINK = { to: '/usuarios', label: 'Usuarios', icon: 'user' }
+const PROFILE_LINK = { to: '/perfil', label: 'Mi perfil', icon: 'user' }
+const USERS_LINK = { to: '/usuarios', label: 'Usuarios', icon: 'users' }
 const roleLabel = (p) => (isAdminProfile(p) ? NIVELES[p.nivel] : TIPOS[p?.tipo]?.label)
 
 // Alertas que este usuario ya abrió (se recuerdan en el navegador)
@@ -37,8 +39,8 @@ const readSeen = (key) => {
 
 export default function Layout() {
   const { user, profile, isAdmin, switchDemo, signOut } = useAuth()
-  const nav = isAdmin ? [...NAV, USERS_LINK] : NAV
-  useAlertNotifications()
+  const nav = isAdmin ? [...NAV, USERS_LINK, PROFILE_LINK] : [...NAV, PROFILE_LINK]
+  useNotifications(profile)
   const { pathname } = useLocation()
   const index = nav.findIndex((n) => n.to === pathname)
   const [slide, setSlide] = useState({ index, dir: 'next' })
@@ -116,23 +118,28 @@ export default function Layout() {
       <main className="main">
         <div className="topbar">
           <span className="faculty">
-            <Icon name="cap" size={18} /> {FACULTY}
+            {FACULTY && (
+              <>
+                <Icon name="cap" size={18} /> {FACULTY}
+              </>
+            )}
           </span>
           <Link to="/alertas" className="topbar-bell" aria-label="Alertas">
             <Icon name="bell" size={22} />
             {pending > 0 && <b className="badge">{pending}</b>}
           </Link>
-          <div className="me">
+          <Link to="/perfil" className="me me-link" aria-label="Mi perfil">
             <span className="avatar">{profile?.full_name?.[0] ?? '?'}</span>
             <div>
               <strong>{profile?.full_name ?? 'Usuario'}</strong>
               <small>{SEDES[profile?.sede_id]}</small>
             </div>
-          </div>
+          </Link>
           <button className="icon-btn only-mobile" onClick={signOut} aria-label="Cerrar sesión">
             <Icon name="logout" />
           </button>
         </div>
+        <AvisoNotificaciones />
         <div key={pathname} className={`page page-${pathname.slice(1) || 'inicio'} slide-${slide.dir}`}>
           <Outlet />
         </div>

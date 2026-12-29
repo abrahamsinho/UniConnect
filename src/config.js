@@ -4,11 +4,11 @@
 export const APP_NAME = 'UniConnect'
 export const UNIVERSITY_NAME = 'Mi Universidad'
 export const INSTITUTION = 'Universidad de Cartagena'
-export const FACULTY = 'Facultad de Ingeniería'
+export const FACULTY = ''
 
 // Centro del mapa del campus (latitud, longitud) y zoom inicial.
 // Pon aquí las coordenadas reales de tu campus (búscalas en Google Maps: clic derecho → copiar coordenadas).
-export const CAMPUS_CENTER = [4.6382, -74.0841]
+export const CAMPUS_CENTER = [10.4027174, -75.5055852] // Campus Piedra de Bolívar
 export const CAMPUS_ZOOM = 17
 
 // Credenciales de Supabase (se leen de .env). Si están vacías, la app arranca en MODO DEMO

@@ -44,7 +44,9 @@ export default function Feed() {
   return (
     <section className="feed">
       <div className="feed-head">
-        <h2>Noticias de la comunidad</h2>
+        <h2 className="row">
+          <Icon name="megaphone" size={22} /> Noticias de la comunidad
+        </h2>
         {isAdmin && (
           <button className="btn btn-primary btn-sm" onClick={() => setWriting(true)}>
             <Icon name="plus" size={16} /> Publicar
@@ -55,7 +57,7 @@ export default function Feed() {
       <div className="chips">
         {[['', 'Todas las sedes'], ...withNews.map((id) => [id, SEDES[id]])].map(([id, label]) => (
           <button key={id} className={`chip ${sede === id ? 'on' : ''}`} onClick={() => pick(id)}>
-            {label}
+            <Icon name={id ? 'pin' : 'grid'} size={16} /> {label}
           </button>
         ))}
       </div>

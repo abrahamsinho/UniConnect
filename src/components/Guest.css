@@ -1,0 +1,99 @@
+/* Vista sin sesión */
+.guest { display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: 100vh; background: #f4fafb; }
+
+/* Menú lateral */
+.guest-side {
+  position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; gap: 22px;
+  padding: 22px 20px 90px; border-right: 1px solid var(--line);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 190' preserveAspectRatio='none'%3E%3Cpath d='M0 0C70 80 170 60 260 120V190H0Z' fill='%23b8e6e6'/%3E%3Cpath d='M0 55C80 140 180 110 260 190H0Z' fill='%230f9a98'/%3E%3C/svg%3E") bottom / 100% 190px no-repeat, #fbfefe;
+}
+.guest-brand { display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; }
+.guest-brand strong { display: block; font-size: 1.35rem; line-height: 1.2; }
+.guest-brand small { display: block; font-size: 0.75rem; }
+.guest-nav { display: flex; flex-direction: column; gap: 8px; }
+.guest-nav a { display: flex; align-items: center; gap: 14px; text-decoration: none; color: var(--ink); }
+.guest-home { padding: 11px 14px; border-radius: 12px; font-weight: 700; }
+.guest-home.active { background: #cdeeee; color: #065a62 !important; }
+.guest-nav p { margin: 10px 0 2px; padding-top: 16px; border-top: 1px solid var(--line); font-weight: 700; }
+.guest-link { padding: 6px 12px; border: 1px solid var(--line); border-radius: 14px; background: #f6fbfc; font-size: 0.92rem; }
+.guest-link span { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 50%; background: #dbf1f1; color: var(--primary); }
+.guest-link.active, .guest-link:hover { background: #dff3f3; border-color: #9ed6d6; }
+.guest-promo { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 18px; border-radius: 16px; background: #e4f4f6; text-align: center; color: var(--primary); }
+.guest-promo strong, .guest-promo small { color: var(--ink); }
+.guest-promo strong { font-size: 1.15rem; }
+
+/* Barra superior y contenido */
+.guest-body { min-width: 0; display: flex; flex-direction: column; background: radial-gradient(120% 45% at 100% 100%, #bfe9e8 0 35%, transparent 36%); }
+.guest-top { position: sticky; top: 0; z-index: 1500; display: flex; justify-content: flex-end; align-items: center; gap: 20px; padding: 10px 24px; background: rgba(244, 250, 251, 0.95); }
+.guest-bell { display: grid; color: var(--ink); }
+.guest-map { display: flex; align-items: center; gap: 8px; padding-left: 20px; border-left: 1px solid var(--line); color: var(--ink); font-weight: 600; text-decoration: none; }
+.guest-content { width: 100%; max-width: 1500px; margin: 0 auto; padding: 0 16px 32px; display: flex; flex-direction: column; gap: 16px; }
+.guest .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; }
+
+/* Banner: la foto se funde con el fondo, sin bordes marcados */
+.guest-hero {
+  position: relative; isolation: isolate; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+  min-height: 176px; padding: 20px 28px 36px; margin-bottom: -38px; border-radius: 18px; overflow: hidden; background: #d9f1f3;
+}
+.guest-hero::before {
+  content: ''; position: absolute; z-index: -1; inset: 0 0 0 35%; background: url('../assets/campus.jpg') center 30% / cover;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 45%); mask-image: linear-gradient(to right, transparent, #000 45%);
+}
+.guest-hero h1 { font-size: clamp(1.7rem, 3vw, 2.4rem); margin: 10px 0 6px; }
+.guest-date { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.75); font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+
+/* Noticias y tarjeta de acceso */
+.guest-columns { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; padding: 0 12px; }
+.guest .feed { padding: 16px; border-radius: 20px; background: #fff; box-shadow: var(--shadow); }
+.guest .chip { display: inline-flex; align-items: center; gap: 8px; }
+.guest .chip.on { background: linear-gradient(90deg, #086a72, #0a9996); color: #fff; border-color: transparent; }
+.guest-join { display: flex; flex-direction: column; gap: 14px; text-align: center; border-radius: 20px; }
+.guest-window { position: relative; align-self: center; width: 116px; height: 82px; display: grid; place-items: center; padding-top: 10px; border: 2px solid #9ed6d6; border-radius: 8px; background: #eefafa; }
+.guest-window i { position: absolute; top: 6px; left: 8px; width: 5px; height: 5px; border-radius: 50%; background: var(--primary); box-shadow: 9px 0 var(--primary), 18px 0 var(--primary); }
+.guest-join ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.guest-join li { display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 10px; background: #f0f9fa; font-size: 0.9rem; }
+.guest-join li span { display: grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 50%; background: #0a9996; color: #fff; }
+.guest-tip { display: flex; align-items: center; gap: 12px; margin: 0; padding: 14px; border-radius: 12px; background: #eaf5f8; text-align: left; font-size: 0.88rem; }
+.guest-tip svg { flex: none; color: var(--primary); }
+
+/* Conoce la U, Guía y Preguntas */
+.guest-group { margin: 8px 0 12px; }
+.guest-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.guest-grid article { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.guest-faqs { display: flex; flex-direction: column; gap: 10px; }
+.guest-faqs summary { font-weight: 700; cursor: pointer; }
+
+/* Perfiles de sede */
+.sede-card { text-decoration: none; color: var(--ink); overflow: hidden; }
+.guest-grid .sede-card { display: flex; flex-direction: column; gap: 8px; transition: transform 0.2s, box-shadow 0.2s; }
+.sede-card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(7, 72, 90, 0.14); }
+.sede-cover { display: grid; place-items: center; color: rgba(255, 255, 255, 0.85); background: linear-gradient(135deg, #086a72, #17aaa6) center 30% / cover; }
+.sede-card .sede-cover { height: 140px; margin: -18px -18px 4px; align-self: stretch; }
+.sede-more { display: flex; align-items: center; gap: 4px; margin-top: auto; color: var(--primary); font-weight: 700; font-size: 0.85rem; }
+.sede { display: flex; flex-direction: column; gap: 16px; }
+.sede-back { display: flex; align-items: center; gap: 4px; align-self: flex-start; font-weight: 600; text-decoration: none; }
+.sede > .sede-cover { position: relative; min-height: 300px; place-items: end start; padding: 28px; border-radius: 20px; color: #fff; }
+.sede > .sede-cover > svg { position: absolute; top: 28px; right: 28px; }
+.sede > .sede-cover > div { position: relative; }
+.sede > .sede-cover::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(transparent 30%, rgba(4, 34, 52, 0.82)); }
+.sede > .sede-cover > div { z-index: 1; }
+.sede-cover p { font-size: 1.1rem; margin: 6px 0 0; }
+.sede-cover small { text-transform: uppercase; font-weight: 700; letter-spacing: 0.06em; }
+.sede-about { max-width: none; line-height: 1.7; }
+.sede .guest-grid ul { margin: 0; padding-left: 18px; }
+.sede-cta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; background: #e4f4f6; }
+
+@media (max-width: 1100px) { .guest-columns { grid-template-columns: 1fr; } }
+@media (max-width: 860px) {
+  .guest { display: block; }
+  .guest-side { position: static; height: auto; padding: 14px 16px; gap: 12px; background: #fbfefe; }
+  .guest-nav { flex-direction: row; overflow-x: auto; }
+  .guest-nav a { flex: none; }
+  .guest-nav p, .guest-promo { display: none; }
+  .guest-top { padding: 10px 16px; gap: 14px; }
+  .guest-map { display: none; }
+  .guest-content { padding: 0 12px 24px; }
+  .guest-hero { margin-bottom: 0; padding: 18px; }
+  .guest-hero::before { opacity: 0.35; }
+  .guest-columns { padding: 0; }
+}

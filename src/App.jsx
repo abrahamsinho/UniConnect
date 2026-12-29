@@ -3,6 +3,7 @@ import { AuthProvider, useAuth } from './context/AuthContext'
 import Layout from './components/Layout'
 import GuestLayout from './components/GuestLayout'
 import Comunidad from './pages/Comunidad'
+import { Conoce, Sede, Guia, Preguntas } from './pages/Info'
 import Inicio from './pages/Inicio'
 import Horario from './pages/Horario'
 import Turnos from './pages/Turnos'
@@ -15,6 +16,7 @@ import Estadisticas from './pages/Estadisticas'
 import Login from './pages/Login'
 import Usuarios from './pages/Usuarios'
 import Pendiente from './pages/Pendiente'
+import Perfil from './pages/Perfil'
 
 function Gate() {
   const { user, profile, isAdmin, loading } = useAuth()
@@ -26,6 +28,10 @@ function Gate() {
         <Route element={<GuestLayout />}>
           <Route path="noticias" element={<Comunidad />} />
           <Route path="mapa" element={<Mapa />} />
+          <Route path="conoce" element={<Conoce />} />
+          <Route path="conoce/:id" element={<Sede />} />
+          <Route path="guia" element={<Guia />} />
+          <Route path="preguntas" element={<Preguntas />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
@@ -44,6 +50,7 @@ function Gate() {
         <Route path="alertas" element={<Alertas />} />
         <Route path="reportes" element={<Reportes />} />
         <Route path="estadisticas" element={<Estadisticas />} />
+        <Route path="perfil" element={<Perfil />} />
         {isAdmin && <Route path="usuarios" element={<Usuarios />} />}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

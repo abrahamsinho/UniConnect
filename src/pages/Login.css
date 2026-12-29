@@ -27,10 +27,12 @@
 .lg-features li { display: flex; align-items: center; gap: calc(18 * var(--u)); }
 .lg-features span { flex: none; width: calc(50 * var(--u)); height: calc(50 * var(--u)); border-radius: 50%; display: grid; place-items: center; background: #d3f0ef; color: var(--teal-dark); }
 .lg-features svg { width: calc(22 * var(--u)); height: calc(22 * var(--u)); }
+/* Foto de la sede: fondo de toda la columna izquierda, sin bordes marcados */
 .lg-hero > .lg-photo {
-  position: absolute; z-index: 0; right: 0; bottom: calc(60 * var(--u)); width: 68%; max-height: 62%; object-fit: contain; object-position: right bottom;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 30%, #000 72%, transparent), linear-gradient(to bottom, transparent, #000 25%, #000 76%, transparent);
-  mask-image: linear-gradient(to right, transparent, #000 30%, #000 72%, transparent), linear-gradient(to bottom, transparent, #000 25%, #000 76%, transparent);
+  position: absolute; z-index: 0; left: 0; bottom: 0; width: 112%; height: 88%; max-width: none; object-fit: cover; object-position: center 25%;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0.08), rgba(0,0,0,0.14) 25%, rgba(0,0,0,0.5) 45%, #000 62%, rgba(0,0,0,0.75) 76%, rgba(0,0,0,0.3) 88%, transparent), linear-gradient(to bottom, transparent, rgba(0,0,0,0.4) 10%, rgba(0,0,0,0.85) 22%, #000 34%);
+  mask-image: linear-gradient(to right, rgba(0,0,0,0.08), rgba(0,0,0,0.14) 25%, rgba(0,0,0,0.5) 45%, #000 62%, rgba(0,0,0,0.75) 76%, rgba(0,0,0,0.3) 88%, transparent), linear-gradient(to bottom, transparent, rgba(0,0,0,0.4) 10%, rgba(0,0,0,0.85) 22%, #000 34%);
   -webkit-mask-composite: source-in; mask-composite: intersect;
 }
 .lg-hero > .lg-wave {
@@ -41,7 +43,9 @@
   mask-image: linear-gradient(to right, #000 55%, transparent);
   clip-path: polygon(0 0, 12% 8%, 24% 24%, 38% 48%, 52% 66%, 68% 76%, 84% 80%, 100% 76%, 100% 100%, 0 100%);
 }
-.lg-wave img { width: calc(84 * var(--u)); border-radius: calc(8 * var(--u)); }
+.lg-wave img { width: calc(84 * var(--u)); }
+/* El texto ocupa la misma altura del escudo y queda centrado a su lado */
+.lg-wave > div { min-height: calc(81 * var(--u)); display: flex; flex-direction: column; justify-content: center; }
 .lg-wave strong { display: block; max-width: calc(200 * var(--u)); font-size: calc(20 * var(--u)); }
 .lg-wave small { font-size: calc(14 * var(--u)); }
 

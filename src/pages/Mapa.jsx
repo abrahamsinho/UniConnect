@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { MapContainer, TileLayer, Marker, Popup, Tooltip, ZoomControl, useMap } from 'react-leaflet'
+import { MapContainer, TileLayer, CircleMarker, Marker, Popup, Tooltip, ZoomControl, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import Icon, { PATHS } from '../components/Icon'
 import 'leaflet/dist/leaflet.css'
@@ -7,6 +7,9 @@ import { PageHeader } from '../components/Layout'
 import { useTable } from '../hooks/useTable'
 import { useAuth } from '../context/AuthContext'
 import { queueSnapshot } from './Turnos'
+import SedesMapa from '../components/SedesMapa'
+import { useUbicacion } from '../hooks/useUbicacion'
+import { SEDES_MAPA, comoLlegar, distanciaKm } from '../lib/ubicaciones'
 import { CAMPUS_CENTER, CAMPUS_ZOOM, PLACE_TYPES } from '../config'
 import { REPORT_AUTOMATON } from '../lib/automata'
 
@@ -30,7 +33,7 @@ function FlyTo({ place }) {
 }
 
 export default function Mapa() {
-  const { user } = useAuth()
+  const { user, profile } = useAuth()
   const { rows: places } = useTable('places', { order: 'name' })
   const { rows: queues } = useTable('queues', { order: 'position' })
   const { rows: tickets } = useTable('tickets')
@@ -39,6 +42,18 @@ export default function Mapa() {
   const [hidden, setHidden] = useState([])
   const [search, setSearch] = useState('')
   const [selected, setSelected] = useState(null)
+  const [sede, setSede] = useState(null)
+  const { yo, estado, pedirUbicacion } = useUbicacion()
+
+  // Con sesión, el mapa va a la sede del usuario; sin sesión, a la más cercana
+  const automatica = useMemo(() => {
+    const conCoords = SEDES_MAPA.filter((s) => s.coords)
+    const propia = conCoords.find((s) => s.id === profile?.sede_id)
+    const cercana = yo && [...conCoords].sort((a, b) => distanciaKm(yo, a.coords) - distanciaKm(yo, b.coords))[0]
+    const s = propia ?? cercana
+    return s ? { id: s.id, lat: s.coords[0], lng: s.coords[1] } : null
+  }, [profile?.sede_id, yo])
+  const destino = sede ?? automatica
 
   const info = useMemo(() => {
     const now = Date.now()
@@ -87,6 +102,23 @@ export default function Mapa() {
             />
             <ZoomControl position="bottomright" />
             <FlyTo place={places.find((p) => p.id === selected)} />
+            <FlyTo place={destino} />
+            {SEDES_MAPA.filter((s) => s.coords).map((s) => (
+              <Marker key={s.id} position={s.coords} icon={pinIcon('academico', destino?.id === s.id)}>
+                <Popup>
+                  <strong>{s.nombre}</strong>
+                  <br />
+                  <a href={comoLlegar(s)} target="_blank" rel="noreferrer">
+                    Cómo llegar con Google Maps
+                  </a>
+                </Popup>
+              </Marker>
+            ))}
+            {yo && (
+              <CircleMarker center={yo} radius={9} pathOptions={{ color: '#fff', weight: 3, fillColor: '#2374c6', fillOpacity: 1 }}>
+                <Popup>Estás aquí</Popup>
+              </CircleMarker>
+            )}
             {visible.map((p) => (
               <Marker
                 key={p.id}
@@ -135,6 +167,17 @@ export default function Mapa() {
           })}
         </ul>
       </div>
+
+      <SedesMapa
+        yo={yo}
+        estado={estado}
+        pedirUbicacion={pedirUbicacion}
+        onVer={(s) => {
+          setSelected(null)
+          setSede({ id: s.id, lat: s.coords[0], lng: s.coords[1] })
+          document.querySelector('.map-card')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+        }}
+      />
     </>
   )
 }

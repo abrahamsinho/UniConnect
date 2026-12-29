@@ -358,3 +358,12 @@ input[type='checkbox'] { width: auto; accent-color: var(--primary); }
 /* Selector de cuenta del modo demo */
 .demo-role { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; width: 100%; }
 .demo-role select { padding: 6px 8px; font-size: 0.85rem; }
+
+/* Sedes en el mapa */
+.sedes-mapa { margin-top: 16px; }
+.sedes-mapa ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr)); gap: 8px; }
+.sedes-mapa li { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; }
+.sedes-mapa a.btn { text-decoration: none; }
+
+/* Sin facultad configurada no se dibuja el recuadro, pero la campana sigue a la derecha */
+.faculty:empty { visibility: hidden; }
